@@ -101,7 +101,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-gray-800 pt-6 text-xs text-gray-500 sm:flex-row">
           <p>© {year} {SITE.name}. All rights reserved.</p>
-          <p>Pickup from Pune · Local · Outstation · Airport · Rental</p>
+          <p>Pickup across Maharashtra · Local · Outstation · Airport · Rental</p>
         </div>
       </div>
 

@@ -1,3 +1,5 @@
+import { cache } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchCab, type VehicleDetail } from "@/lib/api/cabs";
@@ -5,6 +7,29 @@ import { BOOKING_MODE_LABELS } from "@matoshreecabs/shared";
 import { CabGallery } from "@/components/cabs/cab-gallery";
 import { BOOK_RIDE_HREF } from "@/lib/constants/nav.constants";
 import { SITE } from "@/lib/constants/site.constants";
+
+// Shared by generateMetadata and the page so the API is hit once per request.
+const getCab = cache(fetchCab);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const cab = await getCab(id);
+    return {
+      title: `${cab.name} Cab Booking`,
+      description:
+        cab.description ??
+        `Book the ${cab.name} (${cab.seating} seats) with Matoshree Cabs. No advance, pay after the trip.`,
+      alternates: { canonical: `/cabs/${id}` },
+    };
+  } catch {
+    return { title: "Cab not found" };
+  }
+}
 
 export default async function CabDetailPage({
   params,
@@ -15,7 +40,7 @@ export default async function CabDetailPage({
 
   let cab: VehicleDetail;
   try {
-    cab = await fetchCab(id);
+    cab = await getCab(id);
   } catch {
     notFound();
   }

@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBusinessJsonLd } from "@/lib/structured-data";
 import { HeroSection } from "@/components/home/hero-section";
 import { ServicesStrip } from "@/components/home/services-strip";
 import { CarCollection } from "@/components/home/car-collection";
@@ -8,9 +11,22 @@ import { HILL_STATIONS, HILL_STATIONS_HEADING } from "@/lib/constants/hilstation
 import { RELIGIOUS_PLACES, RELIGIOUS_PLACES_HEADING } from "@/lib/constants/religious";
 import { BEACH_DESTINATIONS, BEACH_DESTINATIONS_HEADING } from "@/lib/constants/beach";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Matoshree Cabs",
+    url: "/",
+    title: "Cabs in Maharashtra for Outstation, Airport & Local Trips",
+    description:
+      "Book cabs across Maharashtra for local, outstation, airport and rental trips.",
+  },
+};
+
 export default function Home() {
   return (
    <>
+      <JsonLd data={buildBusinessJsonLd()} />
       <HeroSection />
        <ServicesStrip />
        <CarCollection />

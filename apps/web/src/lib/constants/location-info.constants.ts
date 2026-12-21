@@ -18,7 +18,7 @@ export const LOCATION_INFO: Record<string, LocationInfo> = {
   Pune: {
     image: PUNE_IMAGE,
     blurb:
-      "Pune is Maharashtra's second-largest city and Matoshree Cabs' home base — every trip starts here.",
+      "Pune is Maharashtra's second-largest city and Matoshree Cabs' home base.",
   },
   Mumbai: {
     image: MUMBAI_IMAGE,

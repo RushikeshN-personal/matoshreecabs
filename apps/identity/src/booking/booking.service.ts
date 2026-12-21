@@ -22,9 +22,12 @@ export class BookingService {
 
   // ---------------- customer / guest ----------------
 
-  // customerId is undefined for a guest (no login required to book); the
-  // rider's name/mobile are always captured directly on the booking.
+  // customerId is undefined for a guest (no login required to book); a
+  // guest must give a mobile number so ops and the driver can reach them.
   async create(customerId: string | undefined, input: BookingCreateInput) {
+    if (!customerId && !input.riderMobile) {
+      throw new BadRequestException('Mobile number is required');
+    }
     const vehicle = await this.prisma.vehicle.findUnique({ where: { id: input.vehicleId } });
     if (!vehicle) {
       throw new BadRequestException('Vehicle not found');

@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { ROUTE_SERVICES } from "@/lib/constants/route-services.constants";
+import { CITY_PAGES } from "@/lib/constants/city-pages.constants";
 import { fetchCabs } from "@/lib/api/cabs";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.matoshreecabs.com";
+import { SITE_URL } from "@/lib/constants/site.constants";
 
 // Public, indexable pages. Admin/driver/auth pages are intentionally left
 // out (also blocked in robots.ts).
@@ -30,6 +29,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.7,
   }));
 
+  const cityEntries: MetadataRoute.Sitemap = CITY_PAGES.map((c) => ({
+    url: `${SITE_URL}/cab-service/${c.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
   const routeEntries: MetadataRoute.Sitemap = ROUTE_SERVICES.map((r) => ({
     url: `${SITE_URL}/services/${r.slug}`,
     lastModified: now,
@@ -52,5 +58,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     cabEntries = [];
   }
 
-  return [...staticEntries, ...routeEntries, ...cabEntries];
+  return [...staticEntries, ...cityEntries, ...routeEntries, ...cabEntries];
 }

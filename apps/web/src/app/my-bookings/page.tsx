@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { MyBookingsList } from "@/components/bookings/my-bookings-list";
 
-export const metadata: Metadata = { title: "My Bookings — Matoshree Cabs" };
+export const metadata: Metadata = {
+  title: "My Bookings",
+  alternates: { canonical: "/my-bookings" },
+};
 
 export default function MyBookingsPage() {
   return (

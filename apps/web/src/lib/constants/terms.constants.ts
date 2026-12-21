@@ -16,7 +16,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     title: "2. About the Service",
     body: [
       "Matoshree Cabs provides local, outstation, airport, and rental cab bookings with pickup from Pune and other listed cities. Submitting a booking request creates a request for a cab — it is not automatically confirmed. We assign a driver and confirm the trip separately; you'll see the booking's status update accordingly.",
-      "You do not need an account to book — guest bookings are supported using your name and mobile number. Creating an account lets you track and manage your bookings in one place.",
+      "You do not need an account to book — guest bookings are supported using your mobile number. Creating an account lets you track and manage your bookings in one place.",
     ],
   },
   {
@@ -24,7 +24,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     body: [
       "The fare shown at booking is an estimate based on the trip mode, vehicle, and rate card in effect at the time — it is not a final invoice. The actual fare may vary based on the real distance travelled, time taken, tolls, or waiting time, and is settled directly with your driver at the end of the trip.",
       "No advance payment or online payment is required to book. You pay the driver directly — by cash or UPI — once the trip is completed. We do not process or store any card or payment details.",
-      "If you provide a GST number when booking, it is recorded against your trip for your own invoicing purposes; we do not issue a formal tax invoice through the Service.",
+      "If you give us a GST number for your trip, it is recorded against your trip for your own invoicing purposes; we do not issue a formal tax invoice through the Service.",
     ],
   },
   {
@@ -64,7 +64,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
   {
     title: "9. Your data",
     body: [
-      "We collect the booking details you provide (name, mobile, email, trip details) to process your ride and, if applicable, associate it with your account. We don't sell your personal data. See our Privacy Policy for the full details on how your information is handled.",
+      "We collect the booking details you provide (name, mobile, email, trip details) to process your ride and, if applicable, associate it with your account. We don't sell your personal data.",
     ],
   },
   {

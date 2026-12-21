@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TrackBookingForm } from "@/components/bookings/track-booking-form";
 
-export const metadata: Metadata = { title: "Track Booking — Matoshree Cabs" };
+export const metadata: Metadata = {
+  title: "Track Booking",
+  description:
+    "Check the status of your Matoshree Cabs ride using your booking reference and mobile number. No account needed.",
+  alternates: { canonical: "/track-booking" },
+};
 
 export default function TrackBookingPage() {
   return (

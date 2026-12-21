@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { fetchCabs, type Vehicle } from "@/lib/api/cabs";
 import { CabCard } from "@/components/cabs/cab-card";
 
-export const metadata: Metadata = { title: "Our Cabs — Matoshree Cabs" };
+export const metadata: Metadata = {
+  title: "Our Cabs",
+  description:
+    "Compare our sedans, Ertiga, Innova Crysta and other cabs by seats, luggage and fuel type, then book the one that fits your trip.",
+  alternates: { canonical: "/cabs" },
+};
 
 export default async function CabsPage() {
   let cabs: Vehicle[] = [];

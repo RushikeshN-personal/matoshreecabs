@@ -10,6 +10,7 @@ import {
   formatPickupLocation,
   DESTINATION_STOPS,
   findDestinationStop,
+  MOBILE_REGEX,
 } from "@matoshreecabs/shared";
 import { fetchCabs, type Vehicle } from "@/lib/api/cabs";
 import { createBooking, type Booking } from "@/lib/api/bookings";
@@ -24,8 +25,6 @@ const OTHER_STOP = "OTHER";
 // Rental is retired from the booking form — no rate/route data is
 // maintained for it anymore, though the mode still exists historically.
 const MODE_ORDER = [BOOKING_MODES.PICK_DROP, BOOKING_MODES.OUTSTATION, BOOKING_MODES.LOCAL];
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Group destination stops by their parent city for <optgroup> rendering.
 const DESTINATION_GROUPS: Array<{ city: string; stops: typeof DESTINATION_STOPS }> = (() => {
@@ -49,21 +48,8 @@ function CarIcon() {
   );
 }
 
-function StepDots({ step }: { step: 1 | 2 }) {
-  return (
-    <div className="mb-4 flex items-center gap-2 text-xs font-semibold text-gray-400">
-      <span className={step === 1 ? "text-orange-600" : ""}>1. Trip details</span>
-      <span className="h-px w-6 bg-gray-200" />
-      <span className={step === 2 ? "text-orange-600" : ""}>2. Contact details</span>
-    </div>
-  );
-}
-
 export function BookingForm() {
   const { user } = useAuth();
-  const [step, setStep] = useState<1 | 2>(1);
-
-  // Step 1 — trip
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [mode, setMode] = useState<string>(BOOKING_MODES.PICK_DROP);
   const [pickupLocationId, setPickupLocationId] = useState(DEFAULT_PICKUP_LOCATION_ID);
@@ -81,13 +67,8 @@ export function BookingForm() {
   const [quote, setQuote] = useState<FareQuoteResult | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
 
-  // Step 2 — contact
-  const [riderName, setRiderName] = useState("");
+  // Guests only — a logged-in customer's number comes from their account.
   const [riderMobile, setRiderMobile] = useState("");
-  const [riderEmail, setRiderEmail] = useState("");
-  const [gstNumber, setGstNumber] = useState("");
-  const [flightNumber, setFlightNumber] = useState("");
-  const [trainNumber, setTrainNumber] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,16 +82,6 @@ export function BookingForm() {
       })
       .catch(() => setError("Couldn't load cabs. Try again shortly."));
   }, []);
-
-  // Prefill from the logged-in profile — still editable, and still sent even
-  // when logged in, since it's the contact the driver/ops will use.
-  useEffect(() => {
-    if (user) {
-      setRiderName((prev) => prev || user.name);
-      setRiderMobile((prev) => prev || user.mobile);
-      setRiderEmail((prev) => prev || user.email);
-    }
-  }, [user]);
 
   const isOutstation = mode === BOOKING_MODES.OUTSTATION;
   const isLocal = mode === BOOKING_MODES.LOCAL;
@@ -153,12 +124,14 @@ export function BookingForm() {
   }, [cab, mode, pickupCity, destinationStopId]);
 
   const selectedVehicle = vehicles.find((v) => v.id === cab);
+  const maxPassengers = selectedVehicle?.seating ?? 50;
   const destinationLabel =
     destinationStopId === OTHER_STOP
       ? customDestination.trim()
       : findDestinationStop(destinationStopId)?.label;
 
-  function handleContinue() {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setError(null);
     if (!cab || !date || !time) {
       setError("Please fill in the pickup date, time, and cab.");
@@ -182,23 +155,8 @@ export function BookingForm() {
       );
       return;
     }
-    setStep(2);
-  }
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-
-    if (riderName.trim().length < 2) {
-      setError("Please enter your full name.");
-      return;
-    }
-    if (!/^[6-9]\d{9}$/.test(riderMobile.trim())) {
-      setError("Please enter your mobile number.");
-      return;
-    }
-    if (riderEmail.trim() && !EMAIL_REGEX.test(riderEmail.trim())) {
-      setError("Please enter a valid email address, or leave it blank.");
+    if (!user && !MOBILE_REGEX.test(riderMobile)) {
+      setError("Please enter a valid 10-digit mobile number.");
       return;
     }
 
@@ -221,12 +179,7 @@ export function BookingForm() {
         dateTime,
         returnDateTime,
         passengers,
-        riderName: riderName.trim(),
-        riderMobile: riderMobile.trim(),
-        riderEmail: riderEmail.trim() || undefined,
-        gstNumber: gstNumber.trim() || undefined,
-        flightNumber: flightNumber.trim() || undefined,
-        trainNumber: trainNumber.trim() || undefined,
+        riderMobile: user ? undefined : riderMobile,
       });
       setBooking(result);
     } catch (err) {
@@ -247,13 +200,13 @@ export function BookingForm() {
     });
     const confirmMessage = [
       `🚕 *NEW BOOKING – ${SITE.name.toUpperCase()}*`,
+      `🔖 Reference: ${booking.ref}`,
       `📍 Pickup: ${booking.pickup}`,
       `📍 Destination: ${booking.destination ?? "—"}`,
       `📅 Date: ${dateStr}`,
       `🕐 Time: ${timeStr}`,
       `👤 Passengers: ${booking.passengers} ${booking.passengers === 1 ? "Passenger" : "Passengers"}`,
       `🚗 Car: ${booking.vehicle?.name ?? "—"}`,
-      `✈️ Flight No: ${booking.flightNumber || "Not provided"}`,
       "",
       farePending
         ? "Please confirm availability and fare."
@@ -268,7 +221,7 @@ export function BookingForm() {
       <div className="w-full rounded-2xl bg-white p-6 shadow-2xl">
         <h3 className="text-lg font-bold text-gray-900">Ride requested!</h3>
         <p className="mt-1 text-sm text-gray-600">
-          Reference <span className="font-mono font-semibold">{booking.ref}</span>. We'll confirm
+          Reference <span className="font-mono font-semibold">{booking.ref}</span>. We&apos;ll confirm
           your driver shortly — pay them directly (cash or UPI) at the end of the trip.
         </p>
         <dl className="mt-4 space-y-1 text-sm text-gray-700">
@@ -318,10 +271,7 @@ export function BookingForm() {
 
   return (
     <div className="w-full rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
-      <StepDots step={step} />
-
-      {step === 1 && (
-        <div className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
           {/* Mode tabs */}
           <div className="flex flex-wrap gap-2">
             {MODE_ORDER.map((m) => (
@@ -504,24 +454,31 @@ export function BookingForm() {
                 type="number"
                 inputMode="numeric"
                 min={1}
-                max={50}
+                max={maxPassengers}
                 value={passengers}
                 onChange={(e) =>
-                  setPassengers(Math.min(50, Math.max(1, Number(e.target.value) || 1)))
+                  setPassengers(Math.min(maxPassengers, Math.max(1, Number(e.target.value) || 1)))
                 }
                 className="w-full [appearance:textfield] border-x border-gray-200 py-2 text-center text-sm text-gray-900 outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <button
                 type="button"
                 aria-label="Increase passengers"
-                onClick={() => setPassengers((n) => Math.min(50, n + 1))}
-                disabled={passengers >= 50}
+                onClick={() => setPassengers((n) => Math.min(maxPassengers, n + 1))}
+                disabled={passengers >= maxPassengers}
                 className="flex w-9 items-center justify-center text-lg font-bold text-orange-600 transition-colors hover:bg-orange-50 disabled:cursor-not-allowed disabled:text-gray-300"
               >
                 +
               </button>
             </div>
           </div>
+
+          {selectedVehicle && passengers >= maxPassengers && (
+            <p className="text-xs text-gray-500">
+              {selectedVehicle.name} seats up to {maxPassengers}. For more people, choose a bigger
+              cab below.
+            </p>
+          )}
 
           {/* Cab selector */}
           <div>
@@ -531,7 +488,11 @@ export function BookingForm() {
                 <button
                   key={v.id}
                   type="button"
-                  onClick={() => setCab(v.id)}
+                  onClick={() => {
+                    setCab(v.id);
+                    // A smaller cab may not fit the number already chosen.
+                    setPassengers((n) => Math.min(n, v.seating));
+                  }}
                   className={
                     "flex flex-col items-center gap-1 rounded-xl border p-2 transition-colors " +
                     (cab === v.id
@@ -559,124 +520,46 @@ export function BookingForm() {
             </div>
           </div>
 
+          {!user && (
+            <div>
+              <label htmlFor="rider-mobile" className="mb-1 block text-xs font-medium text-gray-500">
+                Mobile number
+              </label>
+              <div className="flex items-stretch overflow-hidden rounded-lg border border-gray-200 focus-within:border-orange-500">
+                <span className="flex items-center border-r border-gray-200 bg-gray-50 px-3 text-sm font-medium text-gray-600">
+                  +91
+                </span>
+                <input
+                  id="rider-mobile"
+                  type="tel"
+                  autoComplete="tel-national"
+                  value={riderMobile}
+                  // Drops the 91 from a pasted or autofilled +91 number.
+                  onChange={(e) => setRiderMobile(e.target.value.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "").slice(0, 10))}
+                  placeholder="10-digit mobile"
+                  inputMode="numeric"
+                  required
+                  className="w-full px-3 py-2 text-sm text-gray-900 outline-none"
+                />
+              </div>
+            </div>
+          )}
+
           {error && (
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
           )}
 
           <button
-            type="button"
-            onClick={handleContinue}
-            disabled={!cab}
+            type="submit"
+            disabled={!cab || submitting}
             className="w-full rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-700 disabled:opacity-60"
           >
-            Continue
+            {submitting ? "Requesting…" : "Request Ride"}
           </button>
-        </div>
-      )}
-
-      {step === 2 && (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">Your name</label>
-            <input
-              value={riderName}
-              onChange={(e) => setRiderName(e.target.value)}
-              placeholder="Full name"
-              required
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">Mobile number</label>
-            <div className="flex items-stretch overflow-hidden rounded-lg border border-gray-200 focus-within:border-orange-500">
-              <span className="flex items-center border-r border-gray-200 bg-gray-50 px-3 text-sm font-medium text-gray-600">
-                +91
-              </span>
-              <input
-                value={riderMobile}
-                onChange={(e) => setRiderMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                placeholder="10-digit mobile"
-                inputMode="numeric"
-                required
-                className="w-full px-3 py-2 text-sm text-gray-900 outline-none"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">
-              Email <span className="text-gray-400">(optional)</span>
-            </label>
-            <input
-              type="email"
-              value={riderEmail}
-              onChange={(e) => setRiderEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500"
-            />
-          </div>
-
-          {/* Optional trip details — none of these are required to book */}
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-gray-500">
-                GST number <span className="text-gray-400">(optional)</span>
-              </label>
-              <input
-                value={gstNumber}
-                onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
-                placeholder="For a business invoice"
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-gray-500">
-                Flight number <span className="text-gray-400">(optional)</span>
-              </label>
-              <input
-                value={flightNumber}
-                onChange={(e) => setFlightNumber(e.target.value.toUpperCase())}
-                placeholder="e.g. AI 2801"
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-gray-500">
-                Train number <span className="text-gray-400">(optional)</span>
-              </label>
-              <input
-                value={trainNumber}
-                onChange={(e) => setTrainNumber(e.target.value.toUpperCase())}
-                placeholder="e.g. 12123"
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-          )}
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              Back
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-700 disabled:opacity-60"
-            >
-              {submitting ? "Requesting…" : "Request Ride"}
-            </button>
-          </div>
           <p className="text-center text-xs text-gray-500">
             No account needed — pay the driver directly (cash or UPI) at the end of the trip.
           </p>
-        </form>
-      )}
+      </form>
     </div>
   );
 }
