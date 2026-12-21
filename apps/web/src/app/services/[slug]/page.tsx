@@ -7,10 +7,15 @@ import {
   buildRouteIntro,
   buildRouteHighlights,
   buildRouteFaq,
+  buildRouteTitle,
+  buildRouteDescription,
   estimateTripInfo,
 } from "@/lib/route-content";
 import { BOOK_RIDE_HREF } from "@/lib/constants/nav.constants";
 import { SITE } from "@/lib/constants/site.constants";
+import { fetchSedanFare } from "@/lib/api/sedan-fare";
+import { buildRouteJsonLd } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import { RouteVehicles } from "@/components/services/route-vehicles";
 
 export function generateStaticParams() {
@@ -40,10 +45,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const route = findRoute(slug);
-  if (!route) return { title: "Service — Matoshree Cabs" };
+  if (!route) return { title: "Service" };
+  const sedanFare = await fetchSedanFare(route);
   return {
-    title: `${route.label} — Matoshree Cabs`,
-    description: buildRouteIntro(route),
+    title: buildRouteTitle(route, sedanFare),
+    description: buildRouteDescription(route),
+    alternates: { canonical: `/services/${route.slug}` },
   };
 }
 
@@ -60,7 +67,8 @@ export default async function RouteServicePage({
   const to = resolveLocationInfo(route.toCity);
   const intro = buildRouteIntro(route);
   const highlights = buildRouteHighlights(route);
-  const faq = buildRouteFaq(route);
+  const sedanFare = await fetchSedanFare(route);
+  const faq = buildRouteFaq(route, sedanFare);
   const trip = estimateTripInfo(route);
   const related = relatedRoutes(route);
   const whatsappMessage = `Hi, I'd like to book a cab for ${route.label} (${route.fromCity} to ${route.toCity}).`;
@@ -68,6 +76,7 @@ export default async function RouteServicePage({
 
   return (
     <div className="bg-white">
+      <JsonLd data={buildRouteJsonLd(route, faq, sedanFare)} />
       <section className="bg-gradient-to-b from-orange-50 to-white">
         <div className="mx-auto max-w-4xl px-4 py-14 text-center">
           <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">{route.label}</h1>

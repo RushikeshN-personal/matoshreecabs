@@ -47,13 +47,49 @@ export function buildRouteHighlights(_route: RouteService): string[] {
   ];
 }
 
+export function formatInr(amount: number): string {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
+// Page title without the brand — the root layout's title template adds it.
+// Uses the route's label rather than "A to B Cab", since several routes share
+// the same two cities and would otherwise get identical titles.
+export function buildRouteTitle(route: RouteService, sedanFare: number | null): string {
+  const name = /cab|taxi|car hire/i.test(route.label) ? route.label : `${route.label} Cab Service`;
+  return sedanFare !== null ? `${name} – Fare from ${formatInr(sedanFare)}` : name;
+}
+
+export function buildRouteDescription(route: RouteService): string {
+  const trip = estimateTripInfo(route);
+  const distance = trip ? ` ${trip.km} km, ${trip.duration.replace("~", "about ")}.` : "";
+  return `${route.label}: book with Matoshree Cabs.${distance} Sedan, Ertiga, Innova Crysta. No advance, pay after trip.`;
+}
+
 export interface RouteFaq {
   question: string;
   answer: string;
 }
 
-export function buildRouteFaq(route: RouteService): RouteFaq[] {
+// Also the source of the page's FAQPage JSON-LD, so the structured data
+// always matches the visible text.
+export function buildRouteFaq(route: RouteService, sedanFare: number | null): RouteFaq[] {
+  const trip = estimateTripInfo(route);
   return [
+    {
+      question: `How much is a cab from ${route.fromCity} to ${route.toCity}?`,
+      answer:
+        sedanFare !== null
+          ? `One-way sedan fares start from ${formatInr(sedanFare)}. The final fare depends on cab type, pickup point and tolls.`
+          : "The fare depends on cab type, pickup point and tolls. Message us on WhatsApp or start a booking to get a quote before you confirm.",
+    },
+    ...(trip
+      ? [
+          {
+            question: `How far is ${route.toCity} from ${route.fromCity} by cab?`,
+            answer: `About ${trip.km} km, which usually takes ${trip.duration.replace("~", "about ")}.`,
+          },
+        ]
+      : []),
     {
       question: "Do I need to pay an advance to confirm this booking?",
       answer:
@@ -104,7 +140,21 @@ const DISTANCE_TABLE: Record<string, TripEstimate> = {
   "Mumbai|Satara": { km: 250, duration: "~5 hrs" },
 };
 
-function cityGroup(name: string): string {
+// Places that reuse the generic Pune photo but are not in Pune, so must not be
+// given Pune's distances.
+const NOT_IN_PUNE = new Set([
+  "Lonavala",
+  "Karjat",
+  "Khopoli",
+  "Mulshi",
+  "Mahabaleshwar",
+  "Goa",
+  "Igatpuri",
+  "Shirdi",
+]);
+
+export function cityGroup(name: string): string {
+  if (NOT_IN_PUNE.has(name)) return name;
   const info = resolveLocationInfo(name);
   if (info.image === PUNE_IMAGE) return "Pune";
   if (info.image === MUMBAI_IMAGE) return "Mumbai";

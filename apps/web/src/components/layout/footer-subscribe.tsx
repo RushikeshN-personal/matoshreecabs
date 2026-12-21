@@ -16,7 +16,7 @@ export function FooterSubscribe() {
   return (
     <div>
       <h4 className="text-sm font-bold text-white">Stay updated</h4>
-      <p className="mt-1 text-xs text-gray-400">Offers and new routes from Pune.</p>
+      <p className="mt-1 text-xs text-gray-400">Offers and new routes.</p>
 
       {done ? (
         <p className="mt-3 rounded-lg bg-orange-600/20 px-3 py-2 text-xs text-orange-300">

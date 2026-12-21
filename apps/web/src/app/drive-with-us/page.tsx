@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { DriverApplicationForm } from "@/components/auth/driver-application-form";
 
 export const metadata: Metadata = {
-  title: "Drive With Us — Matoshree Cabs",
+  title: "Drive With Us",
+  alternates: { canonical: "/drive-with-us" },
   description: "Apply to become a driver with Matoshree Cabs.",
 };
 

@@ -24,7 +24,7 @@ export class BookingController {
   constructor(private readonly bookings: BookingService) {}
 
   // Login is not required to book — a signed-in customer is linked to the
-  // booking automatically; a guest supplies name/mobile in the body instead.
+  // booking automatically; a guest supplies a mobile number in the body instead.
   @Post()
   @UseGuards(OptionalJwtAuthGuard)
   create(

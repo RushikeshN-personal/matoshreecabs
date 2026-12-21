@@ -167,10 +167,10 @@ export function DriverDashboardPanel() {
                     {new Date(t.dateTime).toLocaleString()} · {t.vehicle?.name ?? "—"} ·{" "}
                     {t.passengers} pax
                   </p>
-                  {t.customer && (
+                  {(t.customer || t.guestMobile) && (
                     <p className="mt-1 text-sm text-gray-700">
-                      Rider: <span className="font-medium">{t.customer.name}</span> ·{" "}
-                      {t.customer.mobile}
+                      Rider: <span className="font-medium">{t.customer?.name ?? t.guestName ?? "Guest"}</span> ·{" "}
+                      {t.customer?.mobile ?? t.guestMobile}
                     </p>
                   )}
                 </div>

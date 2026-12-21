@@ -5,10 +5,16 @@ import {
   WHY_INTRO,
   WHY_FEATURES,
 } from "@/lib/constants/why.constants";
+import { BOOK_RIDE_HREF } from "@/lib/constants/nav.constants";
 import { FeatureCard } from "@/components/why/feature-card";
 import { CompareTable } from "@/components/why/compare-table";
 
-export const metadata: Metadata = { title: "Why Matoshree Cabs — Matoshree Cabs" };
+export const metadata: Metadata = {
+  title: "Why Choose Us",
+  description:
+    "See why riders choose Matoshree Cabs: verified drivers, clear pricing, no advance payment and 24×7 support for trips across Maharashtra.",
+  alternates: { canonical: "/why" },
+};
 
 export default function WhyPage() {
   return (
@@ -44,9 +50,9 @@ export default function WhyPage() {
       <section className="mx-auto max-w-6xl px-4 pb-20 pt-6">
         <div className="rounded-2xl bg-orange-600 px-6 py-10 text-center text-white">
           <h2 className="text-2xl font-bold">Ready to ride with Matoshree Cabs?</h2>
-          <p className="mt-2 text-white/90">Book a cab from Pune in a couple of minutes.</p>
+          <p className="mt-2 text-white/90">Book a cab in a couple of minutes.</p>
           <Link
-            href="/book"
+            href={BOOK_RIDE_HREF}
             className="mt-5 inline-block rounded-lg bg-white px-6 py-2.5 text-sm font-bold text-orange-700 hover:bg-orange-50"
           >
             Book a Ride

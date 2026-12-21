@@ -20,6 +20,9 @@ export interface DriverTrip {
   total: string;
   status: string;
   customer: { name: string; mobile: string } | null;
+  // Set instead of `customer` when the ride was booked without an account.
+  guestName?: string | null;
+  guestMobile?: string | null;
   vehicle: { id: string; name: string } | null;
   payment: { amount: string; method: string } | null;
 }

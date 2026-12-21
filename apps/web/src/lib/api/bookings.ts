@@ -10,12 +10,7 @@ export interface BookingCreateInput {
   dateTime: string; // ISO
   returnDateTime?: string; // ISO
   passengers?: number;
-  riderName: string;
-  riderMobile: string;
-  riderEmail?: string;
-  gstNumber?: string;
-  flightNumber?: string;
-  trainNumber?: string;
+  riderMobile?: string; // required for guests
 }
 
 export interface Booking {

@@ -8,9 +8,10 @@ import {
 import { StatCounter } from "@/app/about/stat-counter";
 
 export const metadata: Metadata = {
-  title: "About Us — Matoshree Cabs",
+  title: "About Us",
+  alternates: { canonical: "/about" },
   description:
-    "Matoshree Cabs is a Pune-based cab service for local, airport, outstation and rental trips.",
+    "Matoshree Cabs is a cab service across Maharashtra for local, airport, outstation and rental trips.",
 };
 
 export default function AboutPage() {

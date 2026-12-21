@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CITY_PAGES } from "@/lib/constants/city-pages.constants";
 import { ROUTE_SERVICES, type RouteService } from "@/lib/constants/route-services.constants";
 
 // Group every route by its pickup city — "FROM PUNE", "FROM NASHIK", etc. —
@@ -49,6 +50,17 @@ export function FooterServices() {
             Every route we run across Maharashtra, by pickup point — tap any of them for trip
             details and a fare estimate.
           </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {CITY_PAGES.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/cab-service/${c.slug}`}
+                className="rounded-full border border-gray-700 px-3 py-1.5 text-sm font-medium text-gray-200 transition-colors hover:border-orange-400 hover:text-orange-400"
+              >
+                Cab Service in {c.city}
+              </Link>
+            ))}
+          </div>
         </div>
 
         <div className="mt-8 columns-1 gap-x-10 sm:columns-2 lg:columns-4">

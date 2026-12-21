@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname, "..", ".."),
   },
+  // There is no booking page; the form is on the home page.
+  async redirects() {
+    return [{ source: "/book", destination: "/#home", permanent: true }];
+  },
   async rewrites() {
     return [
       {

@@ -3,7 +3,8 @@ import { fetchCabs, type Vehicle } from "@/lib/api/cabs";
 import { SITE } from "@/lib/constants/site.constants";
 
 export const metadata: Metadata = {
-  title: "Price Catalog — Matoshree Cabs",
+  title: "Price Catalog",
+  alternates: { canonical: "/price-catalog" },
   description: "Outstation tariff per vehicle — package km, extra km rate, and driver allowance.",
 };
 

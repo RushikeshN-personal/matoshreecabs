@@ -8,8 +8,9 @@ import {
 import { RentalIconBadge } from "@/components/services/rental-icon";
 
 export const metadata: Metadata = {
-  title: "Services — Matoshree Cabs",
-  description: "Economy, luxury, event, corporate and local city car rentals from Pune.",
+  title: "Services",
+  alternates: { canonical: "/services" },
+  description: "Economy, luxury, event, corporate and local city car rentals across Maharashtra.",
 };
 
 export default function ServicesPage() {

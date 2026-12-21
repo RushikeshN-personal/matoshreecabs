@@ -8,8 +8,8 @@ const modeEnum = z.enum(['PICK_DROP', 'OUTSTATION', 'LOCAL']);
 const tripTypeEnum = z.enum(['ONE_WAY', 'ROUND_TRIP']);
 
 // Login is not required to book. A logged-in customer is linked via their
-// JWT server-side; everyone (guest or logged-in) supplies rider contact
-// details here so the driver/ops can reach them.
+// JWT server-side. A guest must supply riderMobile, which the booking
+// service enforces, since only it knows whether the caller is logged in.
 export const bookingCreateSchema = z
   .object({
     mode: modeEnum,
@@ -24,8 +24,11 @@ export const bookingCreateSchema = z
     dateTime: z.coerce.date(),
     returnDateTime: z.coerce.date().optional(),
     passengers: z.number().int().min(1).max(50).default(1),
-    riderName: z.string().min(2).max(60),
-    riderMobile: z.string().regex(MOBILE_REGEX, 'Enter a valid 10-digit mobile number'),
+    riderName: z.string().min(2).max(60).optional(),
+    riderMobile: z
+      .string()
+      .regex(MOBILE_REGEX, 'Enter a valid 10-digit mobile number')
+      .optional(),
     riderEmail: z.string().email().optional().or(z.literal('')),
     // None of these are required to book.
     gstNumber: z.string().max(20).optional().or(z.literal('')),

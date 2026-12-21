@@ -3,7 +3,8 @@ import { SITE } from "@/lib/constants/site.constants";
 import { TERMS_SECTIONS, TERMS_LAST_UPDATED } from "@/lib/constants/terms.constants";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions — Matoshree Cabs",
+  title: "Terms & Conditions",
+  alternates: { canonical: "/terms" },
   description: "Terms and conditions for booking a cab with Matoshree Cabs.",
 };
 

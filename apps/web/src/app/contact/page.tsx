@@ -7,7 +7,12 @@ import {
 import { ContactIcon } from "@/components/contact/contact-icon";
 import { ContactForm } from "@/components/contact/contact-form";
 
-export const metadata: Metadata = { title: "Contact Us — Matoshree Cabs" };
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description:
+    "Call, WhatsApp or email Matoshree Cabs for a fare quote, a new cab booking or help with an existing trip.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (

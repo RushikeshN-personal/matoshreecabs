@@ -11,11 +11,11 @@ export interface AboutValue {
 
 export const ABOUT_HEADING = "About Matoshree Cabs";
 export const ABOUT_INTRO =
-  "Matoshree Cabs is a Pune-based cab service built for reliable, transparent travel — local rides, airport transfers, outstation trips, and rentals. Clear pricing, verified drivers, and a booking that takes minutes.";
+  "Matoshree Cabs is a Maharashtra cab service built for reliable, transparent travel — local rides, airport transfers, outstation trips, and rentals. Clear pricing, verified drivers, and a booking that takes minutes.";
 
 export const ABOUT_STATS: AboutStat[] = [
   { value: 12000, suffix: "+", label: "Rides completed" },
-  { value: 50, suffix: "+", label: "Routes from Pune" },
+  { value: 50, suffix: "+", label: "Routes across Maharashtra" },
   { value: 4.7, suffix: "/5", label: "Average rating" },
   { value: 24, suffix: "x7", label: "Support" },
 ];
