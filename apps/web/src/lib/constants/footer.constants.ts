@@ -37,6 +37,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: "Legal",
     links: [
       { label: "Terms & Conditions", href: "/terms" },
+      { label: "Photo Credits", href: "/photo-credits" },
       // Hidden until the /privacy page exists.
       // { label: "Privacy Policy", href: "/privacy" },
     ],
