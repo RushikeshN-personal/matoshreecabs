@@ -2,15 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { fetchCabs, type Vehicle } from "@/lib/api/cabs";
+import { fetchCabsWithRetry, type Vehicle } from "@/lib/api/cabs";
 
 export function RouteVehicles() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchCabs()
+    fetchCabsWithRetry()
       .then(setVehicles)
+      .catch(() => setVehicles([]))
       .finally(() => setLoading(false));
   }, []);
 

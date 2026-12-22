@@ -122,9 +122,15 @@ export default async function RouteServicePage({
         {/* Pickup / Drop location cards */}
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-            <div
-              className="h-56 w-full bg-cover bg-center"
-              style={{ backgroundImage: `url(${from.image})` }}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={from.image}
+              alt={route.fromCity}
+              width={1000}
+              height={747}
+              loading="lazy"
+              decoding="async"
+              className="h-56 w-full object-cover"
             />
             <div className="p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-orange-600">
@@ -135,9 +141,15 @@ export default async function RouteServicePage({
             </div>
           </div>
           <div className="overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-            <div
-              className="h-56 w-full bg-cover bg-center"
-              style={{ backgroundImage: `url(${to.image})` }}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={to.image}
+              alt={route.toCity}
+              width={1000}
+              height={747}
+              loading="lazy"
+              decoding="async"
+              className="h-56 w-full object-cover"
             />
             <div className="p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-orange-600">

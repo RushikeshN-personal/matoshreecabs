@@ -6,7 +6,7 @@ export interface DemoVehicle {
 }
 
 export const DEMO_VEHICLES: DemoVehicle[] = [
-  { id: "sedan", name: "Sedan", seats: 4, image: "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/vehicals/sedan.png" },
-  { id: "ertiga", name: "Ertiga", seats: 6, image: "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/vehicals/Ertiga.png" },
-  { id: "suv", name: "SUV", seats: 7, image: "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/vehicals/suv.png" },
+  { id: "sedan", name: "Sedan", seats: 4, image: "/images/vehicles/sedan.webp" },
+  { id: "ertiga", name: "Ertiga", seats: 6, image: "/images/vehicles/Ertiga.webp" },
+  { id: "suv", name: "SUV", seats: 7, image: "/images/vehicles/suv.webp" },
 ];
