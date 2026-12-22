@@ -6,8 +6,7 @@ import type { RouteFaq } from "@/lib/route-content";
 
 const BUSINESS_ID = `${SITE_URL}/#localbusiness`;
 const LOGO_URL = `${SITE_URL}${SITE.logo}`;
-const CAB_PHOTO_URL =
-  "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/vehicals/innova.png";
+const CAB_PHOTO_URL = `${SITE_URL}/images/vehicles/innova.webp`;
 
 // Contact details, price range and hours sit on the LocalBusiness: schema.org
 // doesn't define them for TaxiService, which is a Service.

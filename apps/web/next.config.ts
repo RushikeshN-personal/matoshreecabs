@@ -15,6 +15,15 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/book", destination: "/#home", permanent: true }];
   },
+  // Images and the logo can change under the same name, so browsers keep
+  // them for a week rather than forever.
+  async headers() {
+    const cache = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }];
+    return [
+      { source: "/images/:path*", headers: cache },
+      { source: "/logo.png", headers: cache },
+    ];
+  },
   async rewrites() {
     return [
       {
