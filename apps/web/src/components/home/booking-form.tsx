@@ -12,7 +12,7 @@ import {
   findDestinationStop,
   MOBILE_REGEX,
 } from "@matoshreecabs/shared";
-import { fetchCabs, type Vehicle } from "@/lib/api/cabs";
+import { fetchCabsWithRetry, type Vehicle } from "@/lib/api/cabs";
 import { createBooking, type Booking } from "@/lib/api/bookings";
 import { quoteFare, type FareQuoteResult } from "@/lib/api/route-fares";
 import { useAuth } from "@/lib/auth/use-auth";
@@ -74,14 +74,39 @@ export function BookingForm() {
   const [error, setError] = useState<string | null>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
 
+  // "loading" → "slow" after a few seconds, so a waking backend reads as
+  // progress rather than a frozen form.
+  const [cabsStatus, setCabsStatus] = useState<"loading" | "slow" | "ready" | "failed">(
+    "loading",
+  );
+  const [cabsAttempt, setCabsAttempt] = useState(0);
+
   useEffect(() => {
-    fetchCabs()
+    let cancelled = false;
+    const slowTimer = setTimeout(() => {
+      if (!cancelled) setCabsStatus((s) => (s === "loading" ? "slow" : s));
+    }, 5000);
+    fetchCabsWithRetry()
       .then((list) => {
+        if (cancelled) return;
         setVehicles(list);
-        if (list[0]) setCab(list[0].id);
+        setCab((current) => current || list[0]?.id || "");
+        setCabsStatus("ready");
       })
-      .catch(() => setError("Couldn't load cabs. Try again shortly."));
-  }, []);
+      .catch(() => {
+        if (!cancelled) setCabsStatus("failed");
+      })
+      .finally(() => clearTimeout(slowTimer));
+    return () => {
+      cancelled = true;
+      clearTimeout(slowTimer);
+    };
+  }, [cabsAttempt]);
+
+  function retryCabs() {
+    setCabsStatus("loading");
+    setCabsAttempt((n) => n + 1);
+  }
 
   const isOutstation = mode === BOOKING_MODES.OUTSTATION;
   const isLocal = mode === BOOKING_MODES.LOCAL;
@@ -483,6 +508,35 @@ export function BookingForm() {
           {/* Cab selector */}
           <div>
             <label className="mb-2 block text-xs font-medium text-gray-500">Choose a cab</label>
+            {cabsStatus === "loading" && <p className="text-sm text-gray-500">Loading cabs…</p>}
+            {cabsStatus === "slow" && (
+              <p className="text-sm text-gray-500">
+                Loading cabs… this can take up to a minute the first time.
+              </p>
+            )}
+            {cabsStatus === "failed" && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                <span>
+                  Couldn&apos;t load cabs. Check your connection and try again, or{" "}
+                  <a
+                    href={`https://wa.me/${SITE.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                  >
+                    book on WhatsApp
+                  </a>
+                  .
+                </span>
+                <button
+                  type="button"
+                  onClick={retryCabs}
+                  className="rounded-md bg-white px-3 py-1 text-xs font-bold text-red-700 ring-1 ring-red-200 hover:bg-red-100"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
             <div className="grid grid-cols-3 gap-2">
               {vehicles.map((v) => (
                 <button

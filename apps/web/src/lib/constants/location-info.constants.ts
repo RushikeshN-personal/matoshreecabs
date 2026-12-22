@@ -6,9 +6,9 @@ export interface LocationInfo {
 // Photos: Wikimedia Commons (CC BY-SA), hotlink-safe. Reused from the hero
 // slider / Top Locations section where the same city already has one.
 export const PUNE_IMAGE =
-  "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/fallback_image/generic_pune_fallback.png";
+  "/images/fallback/generic_pune_fallback.webp";
 export const MUMBAI_IMAGE =
-  "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/fallback_image/generic_mumbai_fallback.png";
+  "/images/fallback/generic_mumbai_fallback.webp";
 
 // Named places with a specific photo + blurb. Anything not listed here falls
 // back to its parent city's image (see `resolveLocationInfo`) with a generic
@@ -32,12 +32,12 @@ export const LOCATION_INFO: Record<string, LocationInfo> = {
   },
   Thane: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/thane.png",
+      "/images/top-cities/thane.webp",
     blurb: "Thane, the \"City of Lakes\", sits just north of Mumbai and is a major hub in its own right.",
   },
   "Navi Mumbai": {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/navi_mumbai.png",
+      "/images/top-cities/navi_mumbai.webp",
     blurb: "Navi Mumbai is a planned satellite city across Thane Creek from Mumbai.",
   },
   "Pimpri-Chinchwad": {
@@ -48,39 +48,39 @@ export const LOCATION_INFO: Record<string, LocationInfo> = {
   // Other Maharashtra cities served on outstation routes
   Nashik: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/nashik.png",
+      "/images/top-cities/nashik.webp",
     blurb:
       "Nashik, on the banks of the Godavari river, is known for its temples, vineyards, and the Trimbakeshwar-Shirdi pilgrimage circuit.",
   },
   Nagpur: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/nagpur.png",
+      "/images/top-cities/nagpur.webp",
     blurb: "Nagpur, Maharashtra's second capital, sits at the geographical centre of India.",
   },
   Satara: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/satara.png",
+      "/images/top-cities/satara.webp",
     blurb:
       "Satara, overlooked by the historic Ajinkyatara Fort, is a convenient stop en route to Mahabaleshwar and Kas Plateau.",
   },
   Sangli: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/sangli.png",
+      "/images/top-cities/sangli.webp",
     blurb: "Sangli, on the banks of the Krishna river, is known for its sugar and turmeric trade.",
   },
   Solapur: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/solapur.png",
+      "/images/top-cities/solapur.webp",
     blurb: "Solapur, home to the historic Bhuikot Fort, is a major textile hub on the Pune-Hyderabad highway.",
   },
   Kolhapur: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/kolhapur.png",
+      "/images/top-cities/kolhapur.webp",
     blurb: "Kolhapur is known for the Mahalakshmi Temple, its cuisine, and Kolhapuri leatherwork.",
   },
   Nanded: {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/top_cities/nanded.png",
+      "/images/top-cities/nanded.webp",
     blurb: "Nanded, on the Godavari, is home to Hazur Sahib, one of Sikhism's five Takhts.",
   },
 

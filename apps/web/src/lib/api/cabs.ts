@@ -43,6 +43,48 @@ export async function fetchCabs(): Promise<Vehicle[]> {
   return res.json();
 }
 
+// Browser only. The backend can take up to a minute to wake after a quiet
+// spell, so a failed or slow attempt is retried instead of shown as an error.
+// Components on the same page share one request, and a success is reused.
+// Attempts start at about 0s, 3s, 9s, 19s, 34s and 54s.
+const RETRY_DELAYS_MS = [3000, 6000, 10000, 15000, 20000];
+const ATTEMPT_TIMEOUT_MS = 30000;
+let cabsRequest: Promise<Vehicle[]> | null = null;
+
+class NonRetryableError extends Error {}
+
+async function loadCabsWithRetry(): Promise<Vehicle[]> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt - 1]));
+    try {
+      const res = await fetch(`${API}/cabs`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+      });
+      if (res.ok) return await res.json();
+      const error = new Error(`Failed to load cabs (${res.status})`);
+      // A 4xx won't fix itself on retry; a 5xx or timeout might.
+      if (res.status < 500) throw new NonRetryableError(error.message);
+      lastError = error;
+    } catch (err) {
+      if (err instanceof NonRetryableError) throw err;
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
+
+export function fetchCabsWithRetry(): Promise<Vehicle[]> {
+  if (!cabsRequest) {
+    cabsRequest = loadCabsWithRetry().catch((err) => {
+      cabsRequest = null; // let "Try again" start a fresh request
+      throw err;
+    });
+  }
+  return cabsRequest;
+}
+
 export async function fetchCab(id: string): Promise<VehicleDetail> {
   const res = await fetch(`${API}/cabs/${id}`, { cache: "no-store" });
   if (!res.ok) throw new Error("Not found");

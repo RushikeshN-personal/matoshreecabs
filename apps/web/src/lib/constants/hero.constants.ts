@@ -1,5 +1,5 @@
 export interface HeroSlide {
-  image?: string; // optional: drop files in apps/web/public/hero/ and set the path
+  image?: string; // optional: a file in apps/web/public/images/hero/, as /images/hero/<name>.webp
   gradient: string; // shown as fallback when no image is set
 }
 
@@ -8,17 +8,17 @@ export interface HeroSlide {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/hero/banner_01.png",
+      "/images/hero/banner_01.webp",
     gradient: "linear-gradient(120deg,#7c2d12,#ea580c)",
   },
   {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/hero/banner_02.png",
+      "/images/hero/banner_02.webp",
     gradient: "linear-gradient(120deg,#111827,#f97316)",
   },
   {
     image:
-      "https://matoshreecabs-assets-2026.s3.ap-south-1.amazonaws.com/hero/banner_03.png",
+      "/images/hero/banner_03.webp",
     gradient: "linear-gradient(120deg,#9a3412,#fb923c)",
   },
 ];
