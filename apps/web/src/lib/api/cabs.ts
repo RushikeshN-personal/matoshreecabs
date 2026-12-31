@@ -75,9 +75,28 @@ async function loadCabsWithRetry(): Promise<Vehicle[]> {
   throw lastError;
 }
 
+// Browser only. The saved copy from /cab-list comes back at once, even while
+// the backend is asleep. If it is missing, go to the backend with retries.
+async function loadCabs(): Promise<Vehicle[]> {
+  try {
+    const res = await fetch("/cab-list", { signal: AbortSignal.timeout(8000) });
+    if (res.ok) {
+      const list: Vehicle[] = await res.json();
+      if (Array.isArray(list) && list.length > 0) {
+        // Start waking the backend now, so it is ready when the rider books.
+        fetch(`${API}/cabs`, { cache: "no-store" }).catch(() => {});
+        return list;
+      }
+    }
+  } catch {
+    // Fall through to the backend.
+  }
+  return loadCabsWithRetry();
+}
+
 export function fetchCabsWithRetry(): Promise<Vehicle[]> {
   if (!cabsRequest) {
-    cabsRequest = loadCabsWithRetry().catch((err) => {
+    cabsRequest = loadCabs().catch((err) => {
       cabsRequest = null; // let "Try again" start a fresh request
       throw err;
     });
