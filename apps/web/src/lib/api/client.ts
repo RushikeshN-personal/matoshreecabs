@@ -1,6 +1,18 @@
 import { API_BASE } from "@/lib/constants/auth.constants";
 import { getToken } from "@/lib/auth/auth-storage";
 
+// Keeps the HTTP status, so callers can tell a "busy, try again" (429) from a
+// real error.
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly retryAfterSeconds: number | null = null,
+  ) {
+    super(message);
+  }
+}
+
 interface Options {
   method?: string;
   body?: unknown;
@@ -30,7 +42,12 @@ export async function apiFetch<T>(
   if (!res.ok) {
     const message =
       (data && (data.message || data.error)) || `Request failed (${res.status})`;
-    throw new Error(Array.isArray(message) ? "Please check your input" : message);
+    const retryAfter = Number(res.headers.get("Retry-After"));
+    throw new ApiError(
+      Array.isArray(message) ? "Please check your input" : message,
+      res.status,
+      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
+    );
   }
   return data as T;
 }
