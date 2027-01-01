@@ -14,6 +14,7 @@ import {
 } from "@matoshreecabs/shared";
 import { fetchCabsWithRetry, type Vehicle } from "@/lib/api/cabs";
 import { createBooking, type Booking } from "@/lib/api/bookings";
+import { ApiError } from "@/lib/api/client";
 import { quoteFare, type FareQuoteResult } from "@/lib/api/route-fares";
 import { useAuth } from "@/lib/auth/use-auth";
 import { SITE } from "@/lib/constants/site.constants";
@@ -72,6 +73,9 @@ export function BookingForm() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set when the booking couldn't reach our server: a WhatsApp link with the
+  // trip already filled in, so the rider can still book.
+  const [whatsappFallback, setWhatsappFallback] = useState<string | null>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
 
   // "loading" → "slow" after a few seconds, so a waking backend reads as
@@ -158,6 +162,7 @@ export function BookingForm() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setWhatsappFallback(null);
     if (!cab || !date || !time) {
       setError("Please fill in the pickup date, time, and cab.");
       return;
@@ -209,6 +214,26 @@ export function BookingForm() {
       setBooking(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit booking.");
+      // A 4xx other than 429 means something in the form needs fixing. Anything
+      // else (busy, server down, no connection) gets the WhatsApp option.
+      const formProblem = err instanceof ApiError && err.status < 500 && err.status !== 429;
+      if (!formProblem) {
+        const pickup = PICKUP_LOCATIONS.find((l) => l.id === pickupLocationId);
+        const message = [
+          `🚕 *BOOKING REQUEST – ${SITE.name.toUpperCase()}*`,
+          `📍 Pickup: ${pickup ? formatPickupLocation(pickup) : "—"}`,
+          `📍 Destination: ${destinationLabel ?? "—"}`,
+          `📅 Date: ${date}`,
+          `🕐 Time: ${time}`,
+          ...(returnDateTime ? [`↩️ Return: ${returnDate} ${returnTime}`] : []),
+          `👤 Passengers: ${passengers} ${passengers === 1 ? "Passenger" : "Passengers"}`,
+          `🚗 Car: ${selectedVehicle?.name ?? "—"}`,
+          ...(!user && riderMobile ? [`📞 Mobile: +91 ${riderMobile}`] : []),
+          "",
+          "Please confirm availability and fare.",
+        ].join("\n");
+        setWhatsappFallback(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -601,6 +626,16 @@ export function BookingForm() {
 
           {error && (
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+          )}
+          {whatsappFallback && (
+            <a
+              href={whatsappFallback}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full rounded-lg bg-green-600 px-4 py-2.5 text-center text-sm font-bold text-white transition-colors hover:bg-green-700"
+            >
+              Book on WhatsApp instead
+            </a>
           )}
 
           <button
